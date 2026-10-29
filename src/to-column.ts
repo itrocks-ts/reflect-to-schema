@@ -30,10 +30,12 @@ export class ToColumn
 			columnName += '_id'
 			type        = this.idType()
 		}
+		const date      = type && ['date', 'datetime'].includes(type.name)
+		const emptyDate = (type?.name === 'date') ? '0000-00-00' : '0000-00-00 00:00:00'
 		return type
 			? new Column(columnName, type, {
-				canBeNull:   property.type.optional,
-				default:     property.defaultValue ?? (property.type.optional ? null : undefined),
+				canBeNull:   date ? false : property.type.optional,
+				default:     property.defaultValue ?? (date ? emptyDate : (property.type.optional ? null : undefined)),
 				formerNames: formerNameOf(property.class.type, property.name).map(propertyName => toColumn(propertyName))
 			})
 			: undefined

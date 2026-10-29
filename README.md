@@ -60,6 +60,9 @@ using the reflection metadata and generates:
   defined by `@itrocks/class-view`, and unique indexes declared with
   `@itrocks/unique`'s `@Unique()`
 
+Date properties are always non-nullable, including optional properties. An unspecified default uses the zero date
+(`0000-00-00`, or `0000-00-00 00:00:00` for a datetime schema type). Other optional property types retain SQL nullability.
+
 ### Unique indexes
 
 `ReflectToTable` converts `@Unique()` property metadata into neutral
