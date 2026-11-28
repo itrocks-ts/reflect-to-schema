@@ -63,6 +63,10 @@ using the reflection metadata and generates:
 Date properties are always non-nullable, including optional properties. An unspecified default uses the zero date
 (`0000-00-00`, or `0000-00-00 00:00:00` for a datetime schema type). Other optional property types retain SQL nullability.
 
+Properties declared as `Binary` from `@itrocks/property-type` become variable-length binary columns. Use
+`@Length` or `@MaxLength` for their byte capacity. The default is 255 bytes. Binary properties are omitted from
+the representative index, and `@Unique` can still declare a unique index on them.
+
 ### Unique indexes
 
 `ReflectToTable` converts `@Unique()` property metadata into neutral

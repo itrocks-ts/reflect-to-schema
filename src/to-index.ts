@@ -1,5 +1,6 @@
 import { Type }             from '@itrocks/class-type'
 import { representativeOf } from '@itrocks/class-view'
+import { Binary }           from '@itrocks/property-type'
 import { ReflectClass }     from '@itrocks/reflect'
 import { toColumn }         from '@itrocks/rename'
 import { Index }            from '@itrocks/schema'
@@ -67,7 +68,8 @@ export class ToIndex<T extends object>
 		const properties     = new ReflectClass(type).property
 		const representative = representativeOf(type)
 		for (const propertyName of representative) {
-			const property   = properties[propertyName]
+			const property = properties[propertyName]
+			if (property.type?.type === Binary) continue
 			const columnName = toColumn(propertyName)
 				+ (this.toType.isId(property) ? '_id' : '')
 			index.keys.push(new IndexKey(columnName))

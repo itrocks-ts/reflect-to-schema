@@ -2,6 +2,7 @@ import { Type as TargetType } from '@itrocks/class-type'
 import { lengthOf }           from '@itrocks/length'
 import { maxLengthOf }        from '@itrocks/length'
 import { precisionOf }        from '@itrocks/precision'
+import { Binary }             from '@itrocks/property-type'
 import { CollectionType }     from '@itrocks/property-type'
 import { TypeType }           from '@itrocks/property-type'
 import { rangeOf }            from '@itrocks/range'
@@ -39,6 +40,10 @@ export class ToType
 				{ length: length }
 			)
 		}
+		if (type === Binary) {
+			const length = this.length(target, propertyName, false) ?? 255
+			return Type.binary(length, true)
+		}
 		if (type === Boolean) {
 			return new Type('boolean')
 		}
@@ -68,7 +73,7 @@ export class ToType
 		}
 		if (type === String) {
 			const length = this.length(target, propertyName, false) ?? 255
-			return Type.string(length, ((length > 3) && (length < 256)) ? true : false, 'utf8mb4_0900_ai_ci')
+			return Type.string(length, (length > 3) && (length < 256), 'utf8mb4_0900_ai_ci')
 		}
 	}
 

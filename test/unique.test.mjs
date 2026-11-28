@@ -1,15 +1,38 @@
 import assert                              from 'node:assert/strict'
 import test                                from 'node:test'
 import { Representative }                  from '@itrocks/class-view'
+import { Length }                          from '@itrocks/length'
 import { Store }                           from '@itrocks/store'
 import { Unique }                          from '@itrocks/unique'
 import { ReflectToTable }                  from '../cjs/reflect-to-schema.js'
+import { BinaryRecord }                    from './unique.fixture.mjs'
 import { CaseCollision }                   from './unique.fixture.mjs'
 import { IndexedRecord }                   from './unique.fixture.mjs'
 import { PrimaryCollision }                from './unique.fixture.mjs'
 import { RelatedRecord }                   from './unique.fixture.mjs'
 import { RelationCollision }               from './unique.fixture.mjs'
 import { RepresentativeCollision }         from './unique.fixture.mjs'
+
+test('ReflectToTable maps an optional Binary property to a variable binary column', function()
+{
+	Length(3_000)(BinaryRecord.prototype, 'bytes')
+	Representative('bytes', 'name')(BinaryRecord)
+	Store('binary_record')(BinaryRecord)
+	Unique()(BinaryRecord.prototype, 'bytes')
+
+	const table  = new ReflectToTable().convert(BinaryRecord)
+	const column = table.columns.find(column => column.name === 'bytes')
+
+	assert.equal(column.type.name, 'blob')
+	assert.equal(column.type.length, 3_000)
+	assert.equal(column.type.variableLength, true)
+	assert.equal(column.canBeNull, true)
+	assert.equal(column.default, null)
+	assert.deepEqual(table.indexes.find(index => index.name === 'representative').keys.map(key => key.columnName), [
+		'name'
+	])
+	assert.equal(table.indexes.find(index => index.name === 'bytes').unique, true)
+})
 
 test('ReflectToTable converts Unique metadata into named unique indexes', function()
 {

@@ -1,3 +1,11 @@
+import type { Binary } from '@itrocks/property-type'
+
+export class BinaryRecord
+{
+	bytes?: Binary
+	name = ''
+}
+
 export class CaseCollision
 {
 	first  = ''
