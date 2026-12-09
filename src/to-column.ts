@@ -24,19 +24,25 @@ export class ToColumn
 
 	convertProperty<T extends object>(property: ReflectProperty<T>): Column | undefined
 	{
-		let columnName = toColumn(property.name)
-		let type       = this.toType.convert<T>(property)
-		if (this.toType.isId(property, type)) {
-			columnName += '_id'
-			type        = this.idType()
-		}
+		const propertyType = this.toType.convert<T>(property)
+		const relation     = this.toType.isId(property, propertyType)
+		const suffix       = relation ? '_id'         : ''
+		const type         = relation ? this.idType() : propertyType
+		const formerNames  = formerNameOf(property.class.type, property.name).flatMap(propertyName => {
+			const name = toColumn(propertyName)
+			// Also accept a former SQL column name supplied explicitly for a relation.
+			return (relation && name.endsWith(suffix))
+				? [name + suffix, name]
+				: [name + suffix]
+		})
+
 		const date      = type && ['date', 'datetime'].includes(type.name)
 		const emptyDate = (type?.name === 'date') ? '0000-00-00' : '0000-00-00 00:00:00'
 		return type
-			? new Column(columnName, type, {
+			? new Column(toColumn(property.name) + suffix, type, {
 				canBeNull:   date ? false : property.type.optional,
 				default:     property.defaultValue ?? (date ? emptyDate : (property.type.optional ? null : undefined)),
-				formerNames: formerNameOf(property.class.type, property.name).map(propertyName => toColumn(propertyName))
+				formerNames
 			})
 			: undefined
 	}
