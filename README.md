@@ -253,3 +253,9 @@ function tableOf<T extends object>(type: ObjectOrType<T>) {
 - **Higher-level maintenance workflows** – use libraries such as
   `@itrocks/mysql-maintainer`, which build on top of
   `ReflectToTable` to provide opinionated automated migrations.
+
+## Property storage metadata
+
+`@Store(false)` properties are omitted from columns and indexes. Explicit property store names replace conventional
+column names, including reference columns. `@Store(JSON)` produces a JSON column and derives functional or multi-valued
+unique index metadata from scalar fields of embedded objects. No related table is generated for the JSON property.

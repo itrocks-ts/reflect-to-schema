@@ -10,12 +10,15 @@ import { ReflectProperty }    from '@itrocks/reflect'
 import { Type }               from '@itrocks/schema'
 import { maxValueOf }         from '@itrocks/value'
 import { signedOf }           from '@itrocks/value'
+import { jsonType }           from './json'
 
 export class ToType
 {
 
 	convert<T extends object>(property: ReflectProperty<T>)
 	{
+		const json = jsonType(property)
+		if (json) return json
 		const propertyType = property.type
 		const type         = propertyType?.type
 		if (!type) {
@@ -84,8 +87,13 @@ export class ToType
 
 	length<T extends object>(target: TargetType<T>, propertyName: keyof T, maxValue: boolean)
 	{
-		return (maxValue ? maxValueOf(target, propertyName)?.toString().length : undefined)
-			?? (maxValue ? rangeOf(target, propertyName)?.maxValue.toString().length : undefined)
+		return (maxValue
+			? maxValueOf(target, propertyName)?.toString().length
+			: undefined
+		) ?? (maxValue
+			? rangeOf(target, propertyName)?.maxValue.toString().length
+			: undefined
+		)
 			?? lengthOf(target, propertyName)
 			?? maxLengthOf(target, propertyName)
 	}

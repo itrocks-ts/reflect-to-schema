@@ -5,10 +5,13 @@ import { ReflectProperty }    from '@itrocks/reflect'
 import { toColumn }           from '@itrocks/rename'
 import { Column }             from '@itrocks/schema'
 import { Type }               from '@itrocks/schema'
+import { storeOf }            from '@itrocks/store'
+import { jsonDefault }        from './json'
 import { ToType }             from './to-type'
 
 export class ToColumn
 {
+
 	toType = new ToType()
 
 	convertMultiple<T extends object = object>(type: TargetType<T>): Column[]
@@ -24,11 +27,16 @@ export class ToColumn
 
 	convertProperty<T extends object>(property: ReflectProperty<T>): Column | undefined
 	{
+		const storage = storeOf(property.class.type, property.name)
+		if (storage === false) return
 		const propertyType = this.toType.convert<T>(property)
 		const relation     = this.toType.isId(property, propertyType)
-		const suffix       = relation ? '_id'         : ''
-		const type         = relation ? this.idType() : propertyType
-		const formerNames  = formerNameOf(property.class.type, property.name).flatMap(propertyName => {
+		const suffix       = relation ? '_id' : ''
+		const type         = relation
+			? this.idType()
+			: propertyType
+		const formerNames = formerNameOf(property.class.type, property.name).flatMap(propertyName =>
+		{
 			const name = toColumn(propertyName)
 			// Also accept a former SQL column name supplied explicitly for a relation.
 			return (relation && name.endsWith(suffix))
@@ -36,12 +44,16 @@ export class ToColumn
 				: [name + suffix]
 		})
 
-		const date      = type && ['date', 'datetime'].includes(type.name)
+		const date         = type && ['date', 'datetime'].includes(type.name)
+		const emptyDefault =
+			property.type.optional    ? null :
+			(type?.name === 'string') ? '' :
+			undefined
 		const emptyDate = (type?.name === 'date') ? '0000-00-00' : '0000-00-00 00:00:00'
 		return type
-			? new Column(toColumn(property.name) + suffix, type, {
-				canBeNull:   date ? false : property.type.optional,
-				default:     property.defaultValue ?? (date ? emptyDate : (property.type.optional ? null : undefined)),
+			? new Column(storage + suffix, type, {
+				canBeNull: date ? false : property.type.optional,
+				default:   jsonDefault(type, property.defaultValue ?? (date ? emptyDate : emptyDefault)),
 				formerNames
 			})
 			: undefined
