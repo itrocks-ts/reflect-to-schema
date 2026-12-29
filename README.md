@@ -60,8 +60,12 @@ using the reflection metadata and generates:
   defined by `@itrocks/class-view`, and unique indexes declared with
   `@itrocks/unique`'s `@Unique()`
 
+The maximum [date precision](https://github.com/itrocks-ts/precision) determines the column type.
+An undecorated `Date` or `@Precision(Day)` uses `date`. From `Hour` to `Second`, the type is `datetime`.
+`Millisecond` uses `datetime` with three fractional digits.
+
 Date properties are always non-nullable, including optional properties. An unspecified default uses the zero date
-(`0000-00-00`, or `0000-00-00 00:00:00` for a datetime schema type). Other optional property types retain SQL nullability.
+at the column's precision. Other optional property types retain SQL nullability.
 
 Properties declared as `Binary` from `@itrocks/property-type` become variable-length binary columns. Use
 `@Length` or `@MaxLength` for their byte capacity. The default is 255 bytes. Binary properties are omitted from

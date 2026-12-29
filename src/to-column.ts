@@ -49,7 +49,10 @@ export class ToColumn
 			property.type.optional    ? null :
 			(type?.name === 'string') ? '' :
 			undefined
-		const emptyDate = (type?.name === 'date') ? '0000-00-00' : '0000-00-00 00:00:00'
+		const emptyDate =
+			(type?.name === 'date')  ? '0000-00-00' :
+			(date && type.precision) ? ('0000-00-00 00:00:00.' + '0'.repeat(type.precision)) :
+			'0000-00-00 00:00:00'
 		return type
 			? new Column(storage + suffix, type, {
 				canBeNull: date ? false : property.type.optional,

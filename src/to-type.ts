@@ -1,6 +1,8 @@
 import { Type as TargetType } from '@itrocks/class-type'
 import { lengthOf }           from '@itrocks/length'
 import { maxLengthOf }        from '@itrocks/length'
+import { Day }                from '@itrocks/precision'
+import { Millisecond }        from '@itrocks/precision'
 import { precisionOf }        from '@itrocks/precision'
 import { Binary }             from '@itrocks/property-type'
 import { CollectionType }     from '@itrocks/property-type'
@@ -51,11 +53,17 @@ export class ToType
 			return new Type('boolean')
 		}
 		if (type === Date) {
-			return Type.date({ length: 10 })
+			const { maximum } = precisionOf(target, propertyName)
+			if ((maximum === Day) || (typeof maximum === 'number')) {
+				return Type.date({ length: 10 })
+			}
+			return (maximum === Millisecond)
+				? Type.dateTime({ length: 23, precision: 3 })
+				: Type.dateTime({ length: 19 })
 		}
 		if (type === Number) {
 			const precision = precisionOf(target, propertyName)
-			if (precision.maximum) {
+			if ((typeof precision.maximum === 'number') && precision.maximum) {
 				return Type.decimal(
 					this.length(target, propertyName, true) ?? 65,
 					precision.maximum,
